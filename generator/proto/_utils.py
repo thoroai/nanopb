@@ -12,6 +12,14 @@ def has_grpcio_protoc():
         return False
     return True
 
+def get_grpc_tools_proto_path():
+    if sys.hexversion > 0x03090000:
+        import importlib.resources as ir
+        with ir.as_file(ir.files('grpc_tools') / '_proto') as path:
+            return str(path)
+    else:
+        import pkg_resources
+        return pkg_resources.resource_filename('grpc_tools', '_proto')
 
 def invoke_protoc(argv):
     # type: (list) -> typing.Any
@@ -35,9 +43,7 @@ def invoke_protoc(argv):
 
     if has_grpcio_protoc():
         import grpc_tools.protoc as protoc
-        import pkg_resources
-        proto_include = pkg_resources.resource_filename('grpc_tools', '_proto')
-        argv.append('-I' + proto_include)
+        argv.append('-I' + get_grpc_tools_proto_path())
 
         return protoc.main(argv)
     else:
